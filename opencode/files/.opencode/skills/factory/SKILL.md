@@ -2,7 +2,7 @@
 name: factory
 description: Run the local software factory on this repo's GitHub issues (labelled `factory`, or any issue or the user's own text in manual mode). Use when the user types /factory run, /factory run <n>, /factory run "<text>", /factory status, /factory dashboard, or /factory followed by anything else (answers, feedback on a job, a question, a new feature). The session that runs it becomes the one orchestrator for every job.
 disable-model-invocation: true
-argument-hint: "run | run <issue> | run \"<text>\" | status | dashboard | models | <anything>"
+argument-hint: "run | run <issue> | run \"<text>\" | status | dashboard | config | <anything>"
 ---
 
 # Factory
@@ -29,7 +29,7 @@ Read `use_labels` and `auto_merge` from `factory/config.json` once at the start 
 /factory dashboard    start the live dashboard and give the user its URL
 /factory sync [<job>]  bring waiting PRs up to date with the base branch, with a report on every conflict
 /factory concurrency [<n>]  show, or set, how many jobs run at once
-/factory models [<what to change>]  show, or change, the model of each agent
+/factory config [<what to change>]  show, or change, the settings: the model of each agent, concurrency
 /factory <anything>   talk to the factory: answers, feedback, reject a job, a question, a new feature
 ```
 
@@ -116,18 +116,14 @@ It posts them on the issue and moves the job back to **spec**: respawn the plann
 
 A job is done for this run when it reaches `merged`, `rejected`, `awaiting-merge`, `clarify` (unanswered) or `needs-human-feedback`. If the user merges a PR by hand, `factory/bin/job queue` moves the job to `merged`.
 
-## Models before a run
+## /factory config [<what to change>]
 
-Every `/factory run`, `/factory run <n>` and `/factory run "<text>"` starts here, before `job queue`. Run `factory/bin/job models` and ask the user with the `question` tool, in their language, one question: these are the models (planner first pass, planner after answers, builder, reviewer, each with its variant), keep them or change them? "Keep (Recommended)" first. On keep, go on. On change, follow **/factory models** with no arguments from its second step, then go on with the run.
+The factory's settings. `/factory run` never asks about them: it always runs with what `config.json` holds.
 
-A run that resumes after an agent wakes you is not a new `/factory run`: never ask again then.
-
-## /factory models [<what to change>]
-
-1. Run `factory/bin/job models` and show the user each step with its model.
-2. If the user's words already say what to set, skip the questions. Otherwise ask with the `question` tool, all in one call: for each step, its current model first labelled "(current)", then the other models and variants they have (look them up with the `models` tool, copy the ids exactly).
-3. For each step that changes: `factory/bin/job models <step> <provider/model>` or `<provider/model#variant>`. Never edit `config.json` by hand for this. A refusal says why: tell the user.
-4. Print `factory/bin/job models` again. Running agents keep their model; the change applies from each agent's next spawn.
+1. Run `factory/bin/job models` and `factory/bin/job concurrency` and show the user the model of each step (planner first pass, planner after answers, builder, reviewer, each with its variant) and how many jobs run at once.
+2. If the user's words already say what to set, skip the questions. Otherwise ask with the `question` tool, in their language, what to change: **models** or **concurrency**. For models, ask in one call, for each step, its current model first labelled "(current)", then the other models and variants they have (look them up with the `models` tool, copy the ids exactly). For concurrency, follow **/factory concurrency**.
+3. For each step whose model changes: `factory/bin/job models <step> <provider/model>` or `<provider/model#variant>`. Never edit `config.json` by hand for this. A refusal says why: tell the user.
+4. Show the settings again. Running agents keep their model; a new one applies from each agent's next spawn.
 
 ## /factory run
 

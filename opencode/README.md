@@ -72,7 +72,7 @@ Requirements: git, a GitHub remote, `gh` logged in, Python 3.
 
 - **`factory/checks.sh`**: the gate. It runs from the main checkout inside the job's worktree, so a branch can never change the checks it is judged by. Until `"checks_configured": true` in `config.json`, nothing auto-merges.
 - **`factory/risk.md`**: what is high risk in this project. High-risk PRs are always merged by a human.
-- **`factory/config.json`**: base branch, concurrency, rounds, labels, `auto_merge_max_risk`, model and variant per step (`provider/model`, `effort` = the `#variant`; change them with `/factory models`, and `/factory run` asks whether to keep them), `protected_paths` (agents never touch them), `context_files` (glossary, ADRs: what the planner reads).
+- **`factory/config.json`**: base branch, concurrency, rounds, labels, `auto_merge_max_risk`, model and variant per step (`provider/model`, `effort` = the `#variant`; change them with `/factory config`; `/factory run` always uses what is here), `protected_paths` (agents never touch them), `context_files` (glossary, ADRs: what the planner reads).
 
 ## Developing the factory
 
