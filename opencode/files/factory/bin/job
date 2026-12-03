@@ -20,6 +20,10 @@
                                run of this job, from `steps` in config.json: prints
                                `provider/model` or `provider/model#variant`
   job concurrency [<n>]        print, or set in config.json, how many jobs run at once
+  job models                   print the model of every step (`steps` in config.json)
+  job models <step> <model>    set a step's model in config.json: `provider/model` or
+                               `provider/model#variant` (steps: planner_spec, planner_revise,
+                               builder, reviewer)
 
 <job> is a job id (004-dark-mode, t01-export) or an issue number (4).
 
@@ -808,11 +812,40 @@ def cmd_concurrency(args):
     print("concurrency %d -> %d (%d job(s) active)" % (old, n, active_count()))
 
 
+def cmd_models(args):
+    steps = CONFIG.get("steps") or {}
+    if not args:
+        for name, entry in steps.items():
+            if set(entry) <= set(RISKS):  # per-risk form
+                for risk in entry:
+                    print("%s %s %s" % (name, risk, resolve_step(name, risk)))
+            else:
+                print("%s %s" % (name, resolve_step(name, None)))
+        return
+    if len(args) != 2:
+        raise Refused("use: job models <step> <provider/model[#variant]>")
+    name, value = args
+    if name not in steps:
+        raise Refused("unknown step %s (one of: %s)" % (name, ", ".join(steps)))
+    model, _, effort = value.partition("#")
+    entry = {"model": model, "effort": effort} if effort else {"model": model}
+    old = steps[name]
+    steps[name] = entry
+    try:
+        resolve_step(name, None)  # same checks as when an agent is spawned
+    except Refused:
+        steps[name] = old
+        raise
+    path = FACTORY / "config.json"
+    path.write_text(json.dumps(CONFIG, indent=2, ensure_ascii=False) + "\n")
+    print("%s -> %s" % (name, value))
+
+
 COMMANDS = {
     "queue": (cmd_queue, 0), "create": (cmd_create, 1), "advance": (cmd_advance, 2),
     "answer": (cmd_answer, 1), "finish": (cmd_finish, 1), "feedback": (cmd_feedback, 1),
     "reject": (cmd_reject, 1), "sync": (cmd_sync, 1), "status": (cmd_status, 0), "agent": (cmd_agent, 2),
-    "concurrency": (cmd_concurrency, 0),
+    "concurrency": (cmd_concurrency, 0), "models": (cmd_models, 0),
 }
 
 

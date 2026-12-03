@@ -48,6 +48,15 @@ python3 -c "import json;p='factory/config.json';c=json.load(open(p));c['steps'][
 python3 -c "import json;p='factory/config.json';c=json.load(open(p));c['steps']['builder']={'model':'sonnet'};json.dump(c,open(p,'w'))"
 if $job agent $id builder >/dev/null 2>&1; then fail "job agent accepted a model without provider"; fi
 
+# job models sets a step's model in config.json and refuses a bad id or step, leaving the config as it was.
+$job models builder anthropic/claude-sonnet-5-5#high >/dev/null || fail "job models set"
+[ "$($job agent $id builder)" = "anthropic/claude-sonnet-5-5#high" ] || fail "job models did not reach job agent"
+$job models reviewer opencode/big-pickle >/dev/null || fail "job models without variant"
+$job models | grep -qx "reviewer opencode/big-pickle" || fail "job models list: $($job models)"
+if $job models builder sonnet >/dev/null 2>&1; then fail "job models accepted a model without provider"; fi
+if $job models tester a/b >/dev/null 2>&1; then fail "job models accepted an unknown step"; fi
+[ "$($job agent $id builder)" = "anthropic/claude-sonnet-5-5#high" ] || fail "a refused job models changed the config"
+
 # An issue without the factory label is accepted in manual mode.
 [ "$($job create 5)" = "005-add-export" ] || fail "unlabelled issue refused"
 
