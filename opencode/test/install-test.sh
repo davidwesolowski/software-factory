@@ -8,7 +8,7 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 git init -q "$T/p"
 bash "$SRC/install.sh" "$T/p" --ponytail >/dev/null
 for f in factory/bin/job factory/config.json factory/checks.sh factory/risk.md factory/VERSION \
-         .opencode/agents/factory-planner.md .opencode/skills/factory/SKILL.md .opencode/commands/factory.md; do
+         .opencode/agents/factory-planner.md .opencode/skills/factory/SKILL.md .opencode/commands/factory.md .opencode/commands/pr.md .opencode/skills/pr/PR-FORMAT.md; do
   [ -e "$T/p/$f" ] || fail "missing $f"
 done
 [ -x "$T/p/factory/bin/job" ] || fail "job not executable"

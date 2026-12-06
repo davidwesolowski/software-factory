@@ -51,8 +51,8 @@ Do the same three steps yourself. Then, in any project, `/install-opencode-facto
 | --- | --- | --- |
 | `factory/bin/{job,gate,dashboard}`, `factory/dashboard/` | factory | replaced |
 | `.opencode/agents/factory-{planner,builder,reviewer}.md` | factory | replaced |
-| `.opencode/skills/{factory,plan-feature,implement,review-change}/` | factory | replaced |
-| `.opencode/commands/factory.md` (the `/factory` command) | factory | replaced |
+| `.opencode/skills/{factory,plan-feature,implement,pr,review-change}/` | factory | replaced |
+| `.opencode/commands/{factory,pr}.md` (the `/factory` and `/pr` commands) | factory | replaced |
 | `factory/config.json` | project | kept; new keys added |
 | `factory/checks.sh` | project | kept |
 | `factory/risk.md` | project | kept |
