@@ -51,7 +51,7 @@ Do the same three steps yourself. Then, in any project, `/install-factory` insta
 | --- | --- | --- |
 | `factory/bin/{job,gate,dashboard}`, `factory/dashboard/` | factory | replaced |
 | `.claude/agents/factory-{planner,builder,reviewer}.md` | factory | replaced |
-| `.claude/skills/{factory,plan-feature,implement,review-change}/` | factory | replaced |
+| `.claude/skills/{factory,plan-feature,implement,pr,review-change}/` | factory | replaced |
 | `factory/config.json` | project | kept; new keys added |
 | `factory/checks.sh` | project | kept |
 | `factory/risk.md` | project | kept |
