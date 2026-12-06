@@ -1,6 +1,6 @@
 ---
 name: pr
-description: Create the pull request for the current branch, or update the existing one, with a short, visual description written for the reviewer — why, what, the hard part of the diff as a diagram or pseudocode, before/after screenshots for UI changes, review notes and how it was tested.
+description: Create the pull request for the current branch, or update the existing one, with a short, visual description written for the reviewer — why, what, the hard part of the diff as a diagram or pseudocode, before/after evidence that it works, and the merge danger (one-way or two-way door, blast radius).
 disable-model-invocation: true
 ---
 
@@ -22,8 +22,11 @@ Always read [PR-FORMAT.md](PR-FORMAT.md) before writing, and don't expand the bo
 - The whole diff from the merge-base: `git diff $(git merge-base origin/<base> HEAD)...HEAD`, plus `git log --oneline origin/<base>..HEAD`.
 - The issue, if there is one: from the argument, the branch name or the commit messages. Read it with `gh issue view <n>`.
 - Enough surrounding code to understand behaviour and ownership. If the repo has a glossary or CLAUDE.md, use its terms.
+- Evidence that the change works, the strongest you can get (see Evidence in PR-FORMAT.md):
+  - for a visual change, before and after screenshots, if this conversation has them or the repo commits images (snapshots, golden files) that the diff changes;
+  - otherwise the test that proves the new behaviour. To show its "before", run it on the base branch in a throwaway worktree (`git worktree add $TMPDIR/pr-base origin/<base>`, removed afterwards), never by switching this checkout.
 - Which checks ran, from this conversation or CI (`gh pr checks`). Never claim a check you didn't see pass. If nothing says the project's checks passed, run them (find them in CLAUDE.md, the CI config or the package scripts).
-- For a UI change: before and after screenshots, if this conversation has them or the repo commits images (snapshots, golden files) that the diff changes.
+- What survives a revert and what the change could break, for **Merge danger**: migrations, deleted or rewritten data, files written outside the repo, public APIs and formats others read.
 
 ## 3. Find the hard part
 
@@ -46,7 +49,7 @@ That part gets a view in **How it works**, from the catalogue in PR-FORMAT.md. E
 
 ## 5. Report
 
-Give the PR link and one sentence on what the description highlights as the hard part. Also name:
+Give the PR link, one sentence on what the description highlights as the hard part, and the door and blast radius. Also name:
 
 - anything you left uncommitted;
 - any check you didn't run;

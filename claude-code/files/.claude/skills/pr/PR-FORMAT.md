@@ -1,6 +1,6 @@
 # PR description format
 
-The whole body should fit on about one screen. Write in plain English, one person to another. Leave out any section that doesn't apply — except **Review notes**, which says `None.` so the reviewer knows you thought about it.
+The whole body should fit on about one screen. Write in plain English, one person to another. Leave out any section that doesn't apply — except **Merge danger**, which always names the door and the blast radius so the reviewer knows the risk before reading the code.
 
 ## Template
 
@@ -23,31 +23,51 @@ Closes #<issue>
 <the view>
 ```
 
-## Screenshots
+## Evidence
 
-<Only for UI changes.>
+<The strongest proof you have that this change works, as before/after. See "Evidence" below.>
 
 | Before | After |
 | --- | --- |
-| <image> | <image> |
+| <screenshot, failing test or output> | <screenshot, passing test or output> |
 
-## Review notes
+- <One line per check that actually ran: the test suite, a manual check. Name the gaps: "not checked on Windows".>
 
-- <1–3 bullets: where to look first, what could break (stored data, migrations, API contracts, public interfaces), deliberate omissions, known shortcuts. Or `None.`>
+## Merge danger
 
-## Tested
-
-- <One line per check that actually ran: the test suite, new tests, a manual check. Name the gaps: "not checked on Windows".>
+- **Door:** <one-way | two-way> — <what reverting would or wouldn't undo>
+- **Blast radius:** <a word or two> — <what could break, and for whom>
+- <0–2 bullets: where to look first, deliberate omissions, known shortcuts.>
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 ````
 
-## Screenshots
+## Evidence
 
-- Use one table row per screen or state, with a short label above the table when there's more than one.
+Show the strongest evidence you have, best first:
+
+1. **Screenshots**, when the change is visual. Use one table row per screen or state, with a short label above the table when there's more than one. A new screen has no "before": use a single **After** column.
+2. **A test that fails before and passes after**, written as pseudocode:
+
+   ```text
+   save(unchanged document)
+     before: writes the file again, mtime changes
+     after:  returns the cached version, nothing written
+   ```
+
+3. **Command output** before and after, cut to the lines that differ.
+
+Show a "before" only if you saw it: the old screenshot, or the test or command run on the base branch. Otherwise show the "after" alone. A refactor has no before/after behaviour: its evidence is the unchanged test suite passing.
+
+Images:
+
 - An image committed in the repo: link it by full commit SHA so it doesn't change when the branch moves: `![after](https://github.com/<owner>/<repo>/blob/<sha>/<path>?raw=true)`.
 - An image you don't have a URL for: put `<!-- drag screenshot here -->` in the cell and tell the user in your report.
-- A new screen has no "before": use a single **After** column.
+
+## Merge danger
+
+- **Door:** two-way when reverting the merge restores everything as it was. One-way when something survives a revert: data migrated, rewritten or deleted, files written outside the repo, a published package or API, messages sent, a format other code or people now depend on. Name what survives.
+- **Blast radius:** everything the change could affect if it's wrong, not only the files it touches: stored data, consumers of an API, other platforms, layout and responsiveness, performance. Lead with a word or two (`export output`, `none outside the editor`), then one clause on what could break.
 
 ## Views catalogue
 
